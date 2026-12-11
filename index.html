@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DropVision — Smart Surface Absorption Analyzer</title>
+  <style>
+    :root {
+      --bg: #f1f7f9;
+      --surface: #ffffff;
+      --surface-alt: #e6f2f5;
+      --primary: #0d6e8a;
+      --primary-dark: #084c61;
+      --accent: #14967f;
+      --accent-soft: #e0f5f1;
+      --text: #102a36;
+      --text-muted: #4a6674;
+      --border: #c5dce3;
+      --warn-bg: #fff8e6;
+      --warn-border: #f0b429;
+      --warn-text: #7a4f01;
+      --danger: #c53030;
+      --radius: 12px;
+      --shadow: 0 4px 16px rgba(13, 110, 138, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 17px;
+      line-height: 1.55;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent));
+      color: #ffffff;
+      padding: 1.5rem 1.25rem;
+      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    .header-inner {
+      max-width: 1280px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand h1 {
+      font-size: clamp(1.6rem, 3vw, 2.2rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .brand p {
+      font-size: 1rem;
+      opacity: 0.92;
+      margin-top: 0.2rem;
+    }
+
+    .badge {
+      background: rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    main {
+      max-width: 1280px;
+      margin: 1.5rem auto;
+      padding: 0 1rem 3rem;
+      display: grid;
+      gap: 1.5rem;
+    }
+
+    .notice-banner {
+      background: var(--warn-bg);
+      border-left: 5px solid var(--warn-border);
+      color: var(--warn-text);
+      padding: 1rem 1.25rem;
+      border-radius: var(--radius);
+      font-size: 0.98rem;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 1.35rem;
+      box-shadow: var(--shadow);
+    }
+
+    .card h2 {
+      font-size: 1.3rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.85rem;
+      padding-bottom: 0.5rem;
+      border-bottom: 2px solid var(--surface-alt);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    .card h3 {
+      font-size: 1.08rem;
+      color: var(--primary);
+      margin: 1rem 0 0.5rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    @media (max-width: 960px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+      .grid-3 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(170px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 600;
+      font-size: 0.95rem;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select,
+    input[type="file"] {
+      width: 100%;
+      padding: 0.6rem 0.75rem;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus {
+      outline: 3px solid rgba(13, 110, 138, 0.25);
+      border-color: var(--primary);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.65rem;
+      margin: 0.75rem 0;
+    }
+
+    button {
+      cursor: pointer;
+      font-size: 0.98rem;
+      font-weight: 600;
+      padding: 0.62rem 1.05rem;
+      border-radius: 8px;
+      border: 1.5px solid transparent;
+      transition: background 0.15s, transform 0.08s, border-color 0.15s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #fff;
+    }
+    .btn-accent:hover {
+      background: #0f7a67;
+    }
+
+    .btn-outline {
+      background: var(--surface);
+      color: var(--primary-dark);
+      border-color: var(--primary);
+    }
+    .btn-outline:hover,
+    .btn-outline.active {
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: #fff5f5;
+      color: var(--danger);
+      border-color: #feb2b2;
+    }
+    .btn-danger:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+
+    .canvas-wrapper {
+      position: relative;
+      width: 100%;
+      background: #e9f1f4;
+      border: 2px dashed var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 260px;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      touch-action: none;
+    }
+
+    #mainCanvas {
+      cursor: crosshair;
+    }
+
+    .canvas-label {
+      font-weight: 700;
+      font-size: 0.95rem;
+      color: var(--primary-dark);
+      margin-bottom: 0.4rem;
+      text-align: center;
+    }
+
+    .sliders {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 0.85rem;
+      background: var(--surface-alt);
+      padding: 1rem;
+      border-radius: 10px;
+      margin-top: 0.85rem;
+    }
+
+    .slider-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.92rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 24px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.85rem;
+      margin: 1rem 0;
+    }
+
+    .stat-box {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.85rem;
+      text-align: center;
+    }
+
+    .stat-box .stat-title {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      text-transform: uppercase;
+    }
+
+    .stat-box .stat-val {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      margin-top: 0.2rem;
+    }
+
+    .status-msg {
+      padding: 0.75rem 1rem;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      margin-top: 0.75rem;
+      display: none;
+    }
+
+    .status-msg.show {
+      display: block;
+    }
+
+    .status-info {
+      background: #e6f4fa;
+      border: 1px solid #90cdf4;
+      color: #1a4971;
+    }
+
+    .status-warn {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+    }
+
+    .status-error {
+      background: #fff5f5;
+      border: 1px solid #fc8181;
+      color: #9b2c2c;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      margin-top: 0.75rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+      min-width: 620px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.75rem;
+      text-align: left;
+    }
+
+    th {
+      background: var(--primary-dark);
+      color: #fff;
+      font-weight: 600;
+    }
+
+    tr:nth-child(even) td {
+      background: #f8fbfc;
+    }
+
+    .chart-box {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem;
+    }
+
+    .guide-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1rem;
+    }
+
+    .guide-step {
+      background: var(--surface-alt);
+      border-radius: 10px;
+      padding: 1rem;
+      border-left: 4px solid var(--accent);
+    }
+
+    .guide-step strong {
+      color: var(--primary-dark);
+      display: block;
+      margin-bottom: 0.3rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem 1rem;
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      border-top: 1px solid var(--border);
+    }
+    /* Responsive refinements — original palette and desktop styling retained. */
+    main, .card, .grid-2 > *, .grid-3 > *, .form-row > *, .chart-box, .brand { min-width: 0; }
+    main { grid-template-columns: minmax(0, 1fr); }
+    .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .canvas-wrapper { min-width: 0; }
+    .canvas-wrapper canvas { width: 100%; height: auto; }
+    .canvas-wrapper canvas:not(#mainCanvas), .chart-box canvas { touch-action: auto; }
+    .chart-box canvas { width: 100%; height: auto; }
+    .table-wrap { max-width: 100%; overscroll-behavior-x: contain; }
+    button, input, select { max-width: 100%; }
+      button:disabled { opacity: .55; cursor: not-allowed; }
+    .capture-control { margin-top: .5rem; width: 100%; }
+    .photo-help { color: var(--text-muted); font-size: .85rem; margin-top: .35rem; }
+    .canvas-wrapper { position: relative; }
+    #rulerLoupe { position: absolute; display: none; top: 8px; right: 8px; width: 116px; height: 116px; border: 2px solid var(--primary); border-radius: 10px; box-shadow: var(--shadow); pointer-events: none; background: white; z-index: 2; }
+    #rulerLoupe.visible { display: block; }
+    #rulerLoupe.left { right: auto; left: 8px; }
+    @media (max-width: 960px) {
+      .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (max-width: 600px) {
+      body { font-size: 16px; }
+      header { padding: 1rem .8rem; }
+      main { margin: .8rem auto; padding: 0 .65rem 2rem; gap: .9rem; }
+      .card { padding: .85rem; }
+      .notice-banner { padding: .85rem; }
+      .card h2 { font-size: 1.13rem; }
+      .form-row { grid-template-columns: minmax(0, 1fr); gap: .7rem; }
+      .sliders { grid-template-columns: minmax(0, 1fr); padding: .7rem; }
+      .guide-grid { grid-template-columns: minmax(0, 1fr); }
+      .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+      .stat-box { padding: .65rem .35rem; overflow-wrap: anywhere; }
+      .stat-box .stat-val { font-size: 1.15rem; }
+      .stat-box .stat-title { font-size: .76rem; }
+      .canvas-wrapper { min-height: 145px; }
+      .chart-box { padding: .4rem; }
+      .btn-group > button, .card h2 > button { flex: 1 1 100%; width: 100%; }
+      .card h2 .btn-group { width: 100%; }
+      .table-wrap { border-radius: 6px; }
+    }
+    @media (pointer: coarse) {
+      button, select, input:not([type="range"]) { min-height: 44px; }
+      input[type="range"] { height: 34px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div class="brand">
+        <h1>💧 DropVision</h1>
+        <p>Smart Surface Absorption Analyzer — Grade 9 Integrated ICT, Math &amp; Science Project</p>
+      </div>
+      <span class="badge">Offline Computer Vision Lab</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="notice-banner" role="note">
+      <strong>Important Scientific Distinction:</strong> A larger visible wet spot does <em>not</em> necessarily mean more water was absorbed. This application measures <strong>visible surface spread (cm²)</strong> using color segmentation, not absorbed volume. Optional dry-vs-wet weighing provides a separate estimate of retained water.
+    </div>
+
+    <!-- Step 1: Sample Details & Image Input -->
+    <section class="card" aria-labelledby="setup-heading">
+      <h2 id="setup-heading">
+        <span>1. Experiment Setup &amp; Photo Input</span>
+        <button type="button" class="btn-accent" id="btnTestMode">🧪 Load Synthetic Test Square (2 × 2 cm = 4 cm²)</button>
+      </h2>
+
+      <div class="form-row">
+        <div>
+          <label for="photoInput">Upload Sample Photo</label>
+          <input type="file" id="photoInput" accept="image/*" />
+          <button type="button" class="btn-outline capture-control" id="btnTakePhoto">📷 Take Photo</button>
+          <input type="file" id="cameraInput" accept="image/*" capture="environment" hidden />
+          <p class="photo-help">Use your camera or choose a saved image. Keep the ruler flat beside the sample.</p>
+        </div>
+        <div>
+          <label for="materialSelect">Material</label>
+          <select id="materialSelect">
+            <option value="Paper">Paper (White)</option>
+            <option value="Cotton">Cotton Cloth (White)</option>
+            <option value="Cardboard">Cardboard (Light)</option>
+            <option value="Plastic">Plastic (Clear / White)</option>
+            <option value="Aluminum foil">Aluminum Foil</option>
+          </select>
+        </div>
+        <div>
+          <label for="trialSelect">Trial Number</label>
+          <select id="trialSelect">
+            <option value="1">Trial 1</option>
+            <option value="2">Trial 2</option>
+            <option value="3">Trial 3</option>
+          </select>
+        </div>
+        <div>
+          <label for="timeSelect">Observation Time</label>
+          <select id="timeSelect">
+            <option value="10">10 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60">60 seconds</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="btn-group" role="group" aria-label="Canvas Interaction Mode">
+        <button type="button" class="btn-outline active" id="modeRegionBtn">📐 Mode 1: Drag Sample Region (ROI)</button>
+        <button type="button" class="btn-outline" id="modeRulerBtn">📏 Mode 2: Click 2 Ruler Marks</button>
+        <button type="button" class="btn-outline" id="btnResetSelection">↺ Clear ROI &amp; Ruler</button>
+      </div>
+
+      <div class="form-row" style="margin-top: 0.75rem; align-items: end;">
+        <div>
+          <label for="knownCmInput">Known Ruler Distance (cm)</label>
+          <input type="number" id="knownCmInput" value="5" min="0.1" step="0.1" />
+        </div>
+        <div>
+          <label for="scaleDisplay">Calculated Scale (pixels / cm)</label>
+          <input type="text" id="scaleDisplay" value="Not calibrated" readonly />
+        </div>
+        <div>
+          <button type="button" class="btn-primary" id="btnAnalyze" style="width: 100%;">🔍 Analyze Blue Spot</button>
+        </div>
+      </div>
+
+      <div id="statusBox" class="status-msg status-info" role="status" aria-live="polite"></div>
+    </section>
+
+    <!-- Step 2: Computer Vision Workspace -->
+    <section class="card" aria-labelledby="cv-heading">
+      <h2 id="cv-heading">2. Computer Vision Analysis &amp; HSV Thresholding</h2>
+      <p style="color: var(--text-muted); font-size: 0.96rem; margin-bottom: 0.85rem;">
+        Drag a rectangle over the sample (excluding the ruler and labels), then switch to <strong>Click 2 Ruler Marks</strong> and click or tap two points a known distance apart (e.g., 5 cm). On touchscreens, press and move your finger to position the magnifier, then release to select a mark. Adjust the HSV sliders below if reflections or lighting affect detection.
+      </p>
+
+      <div class="grid-3">
+        <div>
+          <div class="canvas-label">Original Photo (ROI &amp; Ruler Calibration)</div>
+          <div class="canvas-wrapper">
+            <canvas id="mainCanvas"></canvas>
+            <canvas id="rulerLoupe" width="116" height="116" aria-hidden="true"></canvas>
+          </div>
+        </div>
+        <div>
+          <div class="canvas-label">Binary Mask (White = Detected Blue)</div>
+          <div class="canvas-wrapper">
+            <canvas id="maskCanvas"></canvas>
+          </div>
+        </div>
+        <div>
+          <div class="canvas-label">Detected Overlay on Original</div>
+          <div class="canvas-wrapper">
+            <canvas id="overlayCanvas"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div class="sliders">
+        <div class="slider-item">
+          <label for="hueMin"><span>Hue Min (°)</span> <span id="hueMinVal">175</span></label>
+          <input type="range" id="hueMin" min="0" max="360" value="175" />
+        </div>
+        <div class="slider-item">
+          <label for="hueMax"><span>Hue Max (°)</span> <span id="hueMaxVal">255</span></label>
+          <input type="range" id="hueMax" min="0" max="360" value="255" />
+        </div>
+        <div class="slider-item">
+          <label for="satMin"><span>Saturation Min (%)</span> <span id="satMinVal">25</span></label>
+          <input type="range" id="satMin" min="0" max="100" value="25" />
+        </div>
+        <div class="slider-item">
+          <label for="valMin"><span>Brightness (Value) Min (%)</span> <span id="valMinVal">20</span></label>
+          <input type="range" id="valMin" min="0" max="100" value="20" />
+        </div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-title">Ruler Span</div>
+          <div class="stat-val" id="statRulerPx">0 px</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title">Calibration Scale</div>
+          <div class="stat-val" id="statScale">— px/cm</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title">Detected Blue Pixels</div>
+          <div class="stat-val" id="statPixels">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-title">Visible Wet Area</div>
+          <div class="stat-val" id="statArea">— cm²</div>
+        </div>
+      </div>
+
+      <div class="btn-group">
+        <button type="button" class="btn-accent" id="btnSaveResult">💾 Save Measurement to Table</button>
+      </div>
+    </section>
+
+    <!-- Step 3: Recorded Measurements Table -->
+    <section class="card" aria-labelledby="records-heading">
+      <h2 id="records-heading">
+        <span>3. Recorded Trial Measurements</span>
+        <div class="btn-group" style="margin: 0;">
+          <button type="button" class="btn-outline" id="btnExportCsv">📥 Export CSV</button>
+          <button type="button" class="btn-danger" id="btnClearAll">🗑️ Reset All Data</button>
+        </div>
+      </h2>
+      <div class="table-wrap">
+        <table id="recordsTable">
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>Trial</th>
+              <th>Time (s)</th>
+              <th>Scale (px/cm)</th>
+              <th>Blue Pixels</th>
+              <th>Wet Area (cm²)</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="recordsBody">
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--text-muted);">
+                No measurements recorded yet. Upload a photo or run Test Mode, analyze, and click "Save Measurement to Table".
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Step 4: Summary Table & Graphs -->
+    <section class="card" aria-labelledby="summary-heading">
+      <h2 id="summary-heading">4. Material Summary, Spreading Rate &amp; Visual Charts</h2>
+      <p style="color: var(--text-muted); font-size: 0.95rem; margin-bottom: 0.75rem;">
+        <strong>Mean Area</strong> = sum of available trial areas ÷ number of trials. &nbsp;|&nbsp;
+        <strong>Average Spreading Rate</strong> = (Mean Area at 60 s − Mean Area at 10 s) ÷ 50 s (in cm²/s).
+      </p>
+
+      <div class="table-wrap">
+        <table id="summaryTable">
+          <thead>
+            <tr>
+              <th>Material</th>
+              <th>10 s Mean (cm²) [Trials]</th>
+              <th>30 s Mean (cm²) [Trials]</th>
+              <th>60 s Mean (cm²) [Trials]</th>
+              <th>Avg Spreading Rate (cm²/s)</th>
+            </tr>
+          </thead>
+          <tbody id="summaryBody"></tbody>
+        </table>
+      </div>
+
+      <div class="grid-2" style="margin-top: 1.25rem;">
+        <div class="chart-box">
+          <div class="canvas-label">Mean Wet Area (cm²) vs. Time (s)</div>
+          <canvas id="lineChartCanvas" width="560" height="320"></canvas>
+        </div>
+        <div class="chart-box">
+          <div class="canvas-label">Mean Wet Area at 60 Seconds by Material (cm²)</div>
+          <canvas id="barChartCanvas" width="560" height="320"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- Step 5: Student Guide -->
+    <section class="card" aria-labelledby="guide-heading">
+      <h2 id="guide-heading">5. How to Save, Open, Test &amp; Explain DropVision</h2>
+      <div class="guide-grid">
+        <div class="guide-step">
+          <strong>Save &amp; Open Offline</strong>
+          Save this file as <code>index.html</code> on your laptop. Double-click it to open in any modern browser (Chrome, Edge, Safari, Firefox)—no internet connection or server needed.
+        </div>
+        <div class="guide-step">
+          <strong>Validate with Test Mode</strong>
+          Click <em>Load Synthetic Test Square</em> to generate a 2 × 2 cm blue square (100 px × 100 px at 50 px/cm). Click <em>Analyze Blue Spot</em> to verify it measures exactly <strong>4.00 cm²</strong>.
+        </div>
+        <div class="guide-step">
+          <strong>Explain Calibration</strong>
+          We click two marks a known distance apart (e.g., 5 cm) to find <code>scale = pixels / cm</code>. Dividing detected blue pixels by <code>scale²</code> converts 2D pixel area into real <code>cm²</code> regardless of camera height.
+        </div>
+        <div class="guide-step">
+          <strong>Explain HSV Segmentation</strong>
+          Each pixel's RGB values are converted to HSV (Hue, Saturation, Value) so the app isolates blue food coloring even when shadows change brightness across paper, cotton, cardboard, plastic, or foil.
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    DropVision — Smart Surface Absorption Analyzer &bull; All calculations run locally in your browser via HTML5 Canvas &amp; localStorage.
+  </footer>
+
+  <script>
+    (() => {
+      const MATERIALS = ["Paper", "Cotton", "Cardboard", "Plastic", "Aluminum foil"];
+      const TIMES = [10, 30, 60];
+      const STORAGE_KEY = "dropvision_measurements_v1";
+      const MATERIAL_COLORS = {
+        "Paper": "#0d6e8a",
+        "Cotton": "#14967f",
+        "Cardboard": "#d97706",
+        "Plastic": "#6366f1",
+        "Aluminum foil": "#e11d48"
+      };
+
+      // DOM elements
+      const photoInput = document.getElementById("photoInput");
+      const materialSelect = document.getElementById("materialSelect");
+      const trialSelect = document.getElementById("trialSelect");
+      const timeSelect = document.getElementById("timeSelect");
+      const btnTestMode = document.getElementById("btnTestMode");
+      const modeRegionBtn = document.getElementById("modeRegionBtn");
+      const modeRulerBtn = document.getElementById("modeRulerBtn");
+      const btnResetSelection = document.getElementById("btnResetSelection");
+      const knownCmInput = document.getElementById("knownCmInput");
+      const scaleDisplay = document.getElementById("scaleDisplay");
+      const btnAnalyze = document.getElementById("btnAnalyze");
+      const btnSaveResult = document.getElementById("btnSaveResult");
+      const btnExportCsv = document.getElementById("btnExportCsv");
+      const btnClearAll = document.getElementById("btnClearAll");
+      const statusBox = document.getElementById("statusBox");
+
+      const mainCanvas = document.getElementById("mainCanvas");
+      const maskCanvas = document.getElementById("maskCanvas");
+      const overlayCanvas = document.getElementById("overlayCanvas");
+      const mainCtx = mainCanvas.getContext("2d");
+      const maskCtx = maskCanvas.getContext("2d");
+      const overlayCtx = overlayCanvas.getContext("2d");
+
+      // Offscreen canvas holding original full-resolution pixels
+      const sourceCanvas = document.createElement("canvas");
+      const sourceCtx = sourceCanvas.getContext("2d", { willReadFrequently: true });
+
+      const hueMinInput = document.getElementById("hueMin");
+      const hueMaxInput = document.getElementById("hueMax");
+      const satMinInput = document.getElementById("satMin");
+      const valMinInput = document.getElementById("valMin");
+
+      const statRulerPx = document.getElementById("statRulerPx");
+      const statScale = document.getElementById("statScale");
+      const statPixels = document.getElementById("statPixels");
+      const statArea = document.getElementById("statArea");
+
+      const recordsBody = document.getElementById("recordsBody");
+      const summaryBody = document.getElementById("summaryBody");
+      const lineChartCanvas = document.getElementById("lineChartCanvas");
+      const barChartCanvas = document.getElementById("barChartCanvas");
+
+      // Application State
+      let imageLoaded = false;
+      let interactionMode = "region"; // "region" | "ruler"
+      let roi = null; // { x, y, w, h } in original image coordinates
+      let isDragging = false;
+      let dragStart = null;
+      let rulerPoints = []; // [{ x, y }, { x, y }] in original image coordinates
+      let currentScale = null; // pixels per cm
+      let lastAnalysis = null; // { pixels, areaCm2, scale }
+      let records = loadRecords();
+
+      function showStatus(msg, type = "info") {
+        statusBox.textContent = msg;
+        statusBox.className = `status-msg show status-${type}`;
+      }
+
+      function clearStatus() {
+        statusBox.className = "status-msg";
+      }
+
+      function loadRecords() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function saveRecordsToStorage() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (e) {
+          showStatus("Warning: Could not save to browser localStorage.", "warn");
+        }
+      }
+
+      // Convert pointer/touch event to original image pixel coordinates regardless of CSS scaling
+      function getOriginalCoords(evt) {
+        const rect = mainCanvas.getBoundingClientRect();
+        const scaleX = mainCanvas.width / rect.width;
+        const scaleY = mainCanvas.height / rect.height;
+        const clientX = evt.touches ? evt.touches[0].clientX : evt.clientX;
+        const clientY = evt.touches ? evt.touches[0].clientY : evt.clientY;
+        const x = Math.max(0, Math.min(mainCanvas.width, (clientX - rect.left) * scaleX));
+        const y = Math.max(0, Math.min(mainCanvas.height, (clientY - rect.top) * scaleY));
+        return { x, y };
+      }
+
+      function setMode(mode) {
+        interactionMode = mode;
+        modeRegionBtn.classList.toggle("active", mode === "region");
+        modeRulerBtn.classList.toggle("active", mode === "ruler");
+      }
+
+      modeRegionBtn.addEventListener("click", () => setMode("region"));
+      modeRulerBtn.addEventListener("click", () => setMode("ruler"));
+
+      btnResetSelection.addEventListener("click", () => {
+        if (!imageLoaded) return;
+        roi = { x: 0, y: 0, w: sourceCanvas.width, h: sourceCanvas.height };
+        rulerPoints = [];
+        currentScale = null;
+        lastAnalysis = null;
+        updateCalibrationUI();
+        drawMainCanvas();
+        resetOutputCanvases();
+        showStatus("ROI reset to full image and ruler points cleared.", "info");
+      });
+
+      function resetOutputCanvases() {
+        btnSaveResult.disabled = true;
+        if (!imageLoaded) return;
+        maskCanvas.width = sourceCanvas.width;
+        maskCanvas.height = sourceCanvas.height;
+        maskCtx.fillStyle = "#102a36";
+        maskCtx.fillRect(0, 0, maskCanvas.width, maskCanvas.height);
+
+        overlayCanvas.width = sourceCanvas.width;
+        overlayCanvas.height = sourceCanvas.height;
+        overlayCtx.drawImage(sourceCanvas, 0, 0);
+
+        statPixels.textContent = "0";
+        statArea.textContent = "— cm²";
+      }
+
+      function loadSourceImage(width, height, drawFn) {
+        sourceCanvas.width = width;
+        sourceCanvas.height = height;
+        drawFn(sourceCtx, width, height);
+
+        mainCanvas.width = width;
+        mainCanvas.height = height;
+        imageLoaded = true;
+        roi = { x: 0, y: 0, w: width, h: height };
+        rulerPoints = [];
+        currentScale = null;
+        lastAnalysis = null;
+        updateCalibrationUI();
+        drawMainCanvas();
+        resetOutputCanvases();
+      }
+
+      // Native camera picker, with standard file-picker fallback on desktop.
+      const cameraInput = document.getElementById("cameraInput");
+      document.getElementById("btnTakePhoto").addEventListener("click", () => cameraInput.click());
+      let loadGeneration = 0;
+      function loadPhoto(file) {
+        if (!file) return;
+        const generation = ++loadGeneration;
+        showStatus("Loading photo…", "info");
+        clearTimeout(analysisTimer);
+        invalidateAnalysis();
+        imageLoaded = false;
+        const img = new Image();
+        const url = URL.createObjectURL(file);
+        img.onload = () => {
+          try {
+            if (generation !== loadGeneration) return;
+            // Limit canvas memory on phones, preserving aspect ratio and recalibrating in image pixels.
+            const factor = Math.min(1, 1800 / Math.max(img.naturalWidth, img.naturalHeight),
+              Math.sqrt(1800000 / (img.naturalWidth * img.naturalHeight)));
+            const w = Math.max(1, Math.round(img.naturalWidth * factor));
+            const h = Math.max(1, Math.round(img.naturalHeight * factor));
+            loadSourceImage(w, h, (ctx, w, h) => ctx.drawImage(img, 0, 0, w, h));
+            setMode("region");
+            showStatus(`Loaded "${file.name}" (${w} × ${h} analysis px). Drag sample region and select 2 ruler marks.${factor < 1 ? " Large photo optimized for this device; calibrate using the ruler in the image." : ""}`, "info");
+          } catch (err) {
+            showStatus("Unable to process this photo. Try a smaller JPEG or PNG image.", "error");
+          } finally { URL.revokeObjectURL(url); }
+        };
+        img.onerror = () => {
+          URL.revokeObjectURL(url);
+          if (generation === loadGeneration) showStatus("Could not open this photo. Try a JPEG or PNG image (some HEIC files are not supported by browsers).", "error");
+        };
+        img.src = url;
+      }
+      [photoInput, cameraInput].forEach(input => input.addEventListener("change", e => {
+        const file = e.target.files[0];
+        if (file) loadPhoto(file);
+        input.value = ""; // allow reselecting the same image
+      }));
+
+      // Synthetic Test Mode (2x2 cm blue square = 4 cm² at 50 px/cm)
+      btnTestMode.addEventListener("click", () => {
+        ++loadGeneration;
+        const w = 600;
+        const h = 420;
+        loadSourceImage(w, h, (ctx) => {
+          // Matte white sample sheet background
+          ctx.fillStyle = "#f8fafc";
+          ctx.fillRect(0, 0, w, h);
+
+          // Sample card outline
+          ctx.strokeStyle = "#cbd5e1";
+          ctx.lineWidth = 3;
+          ctx.strokeRect(60, 40, 480, 260);
+
+          // Exact 100x100 px blue square (at 50 px/cm -> 2 cm x 2 cm = 4.00 cm²)
+          ctx.fillStyle = "#0284c7";
+          ctx.fillRect(250, 110, 100, 100);
+
+          // Calibration ruler bar at bottom (250 px = 5.0 cm -> 50 px/cm)
+          ctx.fillStyle = "#1e293b";
+          ctx.fillRect(150, 340, 300, 44);
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          for (let cm = 0; cm <= 5; cm++) {
+            const x = 175 + cm * 50;
+            ctx.beginPath();
+            ctx.moveTo(x, 340);
+            ctx.lineTo(x, 362);
+            ctx.stroke();
+            ctx.fillStyle = "#ffffff";
+            ctx.font = "bold 14px sans-serif";
+            ctx.textAlign = "center";
+            ctx.fillText(`${cm} cm`, x, 378);
+          }
+        });
+
+        // Pre-populate ROI and 5 cm ruler points (250 px span = 50 px/cm)
+        roi = { x: 120, y: 60, w: 360, h: 220 };
+        rulerPoints = [
+          { x: 175, y: 350 },
+          { x: 425, y: 350 }
+        ];
+        knownCmInput.value = "5";
+        updateCalibrationUI();
+        drawMainCanvas();
+        runAnalysis();
+        showStatus("Test Mode loaded: 2 × 2 cm blue square (100 × 100 px) calibrated at 50 px/cm = 4.00 cm².", "info");
+      });
+
+      // Unified pointer handling for mouse, touch and stylus.
+      let activePointer = null;
+      let previousROI = null;
+      const loupe = document.getElementById("rulerLoupe");
+      const loupeCtx = loupe.getContext("2d");
+      function showLoupe(pt) {
+        const size = 116;
+        const visibleScale = mainCanvas.width / Math.max(1, mainCanvas.getBoundingClientRect().width);
+        const sample = Math.max(12, size * visibleScale / 3.5);
+        loupeCtx.fillStyle = "#fff";
+        loupeCtx.fillRect(0, 0, size, size);
+        loupeCtx.imageSmoothingEnabled = false;
+        loupeCtx.drawImage(sourceCanvas, pt.x - sample / 2, pt.y - sample / 2, sample, sample, 0, 0, size, size);
+        loupeCtx.strokeStyle = "#e11d48";
+        loupeCtx.lineWidth = 1.5;
+        loupeCtx.beginPath();
+        loupeCtx.moveTo(size/2 - 14, size/2); loupeCtx.lineTo(size/2 + 14, size/2);
+        loupeCtx.moveTo(size/2, size/2 - 14); loupeCtx.lineTo(size/2, size/2 + 14);
+        loupeCtx.stroke();
+        loupe.classList.toggle("left", pt.x > mainCanvas.width / 2);
+        loupe.classList.add("visible");
+      }
+      function invalidateAnalysis() {
+        lastAnalysis = null;
+        statPixels.textContent = "—";
+        statArea.textContent = "— cm²";
+        btnSaveResult.disabled = true;
+      }
+      function updateROI(pt) {
+        roi = { x: Math.min(dragStart.x, pt.x), y: Math.min(dragStart.y, pt.y),
+          w: Math.abs(pt.x - dragStart.x), h: Math.abs(pt.y - dragStart.y) };
+      }
+      function onPointerDown(e) {
+        if (!imageLoaded || activePointer !== null || (e.pointerType === "mouse" && e.button !== 0)) return;
+        e.preventDefault();
+        activePointer = e.pointerId;
+        mainCanvas.setPointerCapture(e.pointerId);
+        const pt = getOriginalCoords(e);
+        if (interactionMode === "region") {
+          isDragging = true;
+          previousROI = roi ? {...roi} : null;
+          dragStart = pt;
+          updateROI(pt);
+          drawMainCanvas();
+        } else { showLoupe(pt); }
+      }
+      function onPointerMove(e) {
+        if (e.pointerId !== activePointer) return;
+        e.preventDefault();
+        const pt = getOriginalCoords(e);
+        if (isDragging) { updateROI(pt); drawMainCanvas(); }
+        else { showLoupe(pt); }
+      }
+      function finishPointer(e, cancelled = false) {
+        if (e.pointerId !== activePointer) return;
+        const pt = getOriginalCoords(e);
+        activePointer = null;
+        if (mainCanvas.hasPointerCapture(e.pointerId)) mainCanvas.releasePointerCapture(e.pointerId);
+        loupe.classList.remove("visible");
+        if (isDragging) {
+          isDragging = false;
+          if (!cancelled) updateROI(pt);
+          if (cancelled || roi.w < 5 || roi.h < 5) { roi = previousROI; drawMainCanvas(); return; }
+          invalidateAnalysis(); resetOutputCanvases(); drawMainCanvas();
+          if (currentScale) runAnalysis();
+          else showStatus("Sample region selected. Switch to Mode 2 and select two ruler marks.", "info");
+        } else if (!cancelled) {
+          if (rulerPoints.length >= 2) rulerPoints = [pt];
+          else rulerPoints.push(pt);
+          invalidateAnalysis(); resetOutputCanvases(); updateCalibrationUI(); drawMainCanvas();
+          if (currentScale) runAnalysis();
+          else showStatus(rulerPoints.length === 1 ? "First ruler mark selected. Select the second mark." : "Check the ruler distance and select two different marks.", "info");
+        }
+      }
+      mainCanvas.addEventListener("pointerdown", onPointerDown);
+      mainCanvas.addEventListener("pointermove", onPointerMove);
+      mainCanvas.addEventListener("pointerup", e => finishPointer(e));
+      mainCanvas.addEventListener("pointercancel", e => finishPointer(e, true));
+      mainCanvas.addEventListener("lostpointercapture", e => finishPointer(e, true));
+
+      let analysisTimer;
+      function scheduleAnalysis() {
+        clearTimeout(analysisTimer);
+        invalidateAnalysis();
+        if (imageLoaded && currentScale) analysisTimer = setTimeout(runAnalysis, 150);
+      }
+      knownCmInput.addEventListener("input", () => {
+        updateCalibrationUI();
+        resetOutputCanvases();
+        scheduleAnalysis();
+      });
+
+      function updateCalibrationUI() {
+        const knownCm = parseFloat(knownCmInput.value);
+        if (rulerPoints.length === 2) {
+          const dx = rulerPoints[1].x - rulerPoints[0].x;
+          const dy = rulerPoints[1].y - rulerPoints[0].y;
+          const distPx = Math.hypot(dx, dy);
+          statRulerPx.textContent = `${distPx.toFixed(1)} px`;
+
+          if (distPx > 0 && knownCm > 0) {
+            currentScale = distPx / knownCm;
+            scaleDisplay.value = `${currentScale.toFixed(2)} px/cm`;
+            statScale.textContent = `${currentScale.toFixed(2)}`;
+            return;
+          }
+        } else {
+          statRulerPx.textContent = rulerPoints.length === 1 ? "Click 2nd mark" : "0 px";
+        }
+        currentScale = null;
+        scaleDisplay.value = "Not calibrated";
+        statScale.textContent = "— px/cm";
+      }
+
+      function drawMainCanvas() {
+        if (!imageLoaded) return;
+        const w = mainCanvas.width;
+        const h = mainCanvas.height;
+        mainCtx.clearRect(0, 0, w, h);
+        mainCtx.drawImage(sourceCanvas, 0, 0);
+
+        const lineScale = Math.max(2, Math.round(Math.max(w, h) / 320));
+
+        // Draw ROI rectangle
+        if (roi) {
+          mainCtx.save();
+          mainCtx.fillStyle = "rgba(13, 110, 138, 0.12)";
+          mainCtx.fillRect(roi.x, roi.y, roi.w, roi.h);
+          mainCtx.strokeStyle = "#0d6e8a";
+          mainCtx.lineWidth = lineScale;
+          mainCtx.setLineDash([lineScale * 3, lineScale * 2]);
+          mainCtx.strokeRect(roi.x, roi.y, roi.w, roi.h);
+          mainCtx.restore();
+        }
+
+        // Draw Ruler line & endpoints
+        if (rulerPoints.length > 0) {
+          mainCtx.save();
+          mainCtx.strokeStyle = "#e11d48";
+          mainCtx.fillStyle = "#e11d48";
+          mainCtx.lineWidth = lineScale;
+
+          if (rulerPoints.length === 2) {
+            mainCtx.beginPath();
+            mainCtx.moveTo(rulerPoints[0].x, rulerPoints[0].y);
+            mainCtx.lineTo(rulerPoints[1].x, rulerPoints[1].y);
+            mainCtx.stroke();
+          }
+
+          rulerPoints.forEach((pt, idx) => {
+            mainCtx.beginPath();
+            mainCtx.arc(pt.x, pt.y, lineScale * 2.5, 0, Math.PI * 2);
+            mainCtx.fill();
+            mainCtx.fillStyle = "#ffffff";
+            mainCtx.beginPath();
+            mainCtx.arc(pt.x, pt.y, lineScale * 1, 0, Math.PI * 2);
+            mainCtx.fill();
+            mainCtx.fillStyle = "#e11d48";
+          });
+          mainCtx.restore();
+        }
+      }
+
+      // RGB (0-255) to HSV (H: 0-360, S: 0-100, V: 0-100)
+      function rgbToHsv(r, g, b) {
+        r /= 255;
+        g /= 255;
+        b /= 255;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const d = max - min;
+        let h = 0;
+        const s = max === 0 ? 0 : d / max;
+        const v = max;
+
+        if (d !== 0) {
+          switch (max) {
+            case r:
+              h = ((g - b) / d + (g < b ? 6 : 0)) / 6;
+              break;
+            case g:
+              h = ((b - r) / d + 2) / 6;
+              break;
+            case b:
+              h = ((r - g) / d + 4) / 6;
+              break;
+          }
+        }
+        return [h * 360, s * 100, v * 100];
+      }
+
+      function runAnalysis() {
+        clearTimeout(analysisTimer);
+        invalidateAnalysis();
+        if (!imageLoaded) {
+          showStatus("Missing photo: Please upload a sample image or click Test Mode first.", "error");
+          return;
+        }
+        const knownCm = parseFloat(knownCmInput.value);
+        if (!currentScale || isNaN(knownCm) || knownCm <= 0) {
+          showStatus("Invalid or missing calibration: Select Mode 2, click two ruler marks, and enter a positive ruler distance in cm.", "error");
+          return;
+        }
+
+        const w = sourceCanvas.width;
+        const h = sourceCanvas.height;
+        const rx = Math.max(0, Math.floor(roi ? roi.x : 0));
+        const ry = Math.max(0, Math.floor(roi ? roi.y : 0));
+        const rw = Math.min(w - rx, Math.floor(roi ? roi.w : w));
+        const rh = Math.min(h - ry, Math.floor(roi ? roi.h : h));
+
+        if (rw <= 0 || rh <= 0) {
+          showStatus("Invalid sample region: Please drag a valid box inside the image.", "error");
+          return;
+        }
+
+        const hueMin = parseFloat(hueMinInput.value);
+        const hueMax = parseFloat(hueMaxInput.value);
+        const satMin = parseFloat(satMinInput.value);
+        const valMin = parseFloat(valMinInput.value);
+
+        const srcData = sourceCtx.getImageData(0, 0, w, h);
+        const pixels = srcData.data;
+
+        maskCanvas.width = w;
+        maskCanvas.height = h;
+        const maskImg = maskCtx.createImageData(w, h);
+        const mData = maskImg.data;
+
+        overlayCanvas.width = w;
+        overlayCanvas.height = h;
+        const overlayImg = overlayCtx.createImageData(w, h);
+        const oData = overlayImg.data;
+
+        let blueCount = 0;
+        let glarePixelCount = 0;
+
+        for (let y = 0; y < h; y++) {
+          for (let x = 0; x < w; x++) {
+            const idx = (y * w + x) * 4;
+            const r = pixels[idx];
+            const g = pixels[idx + 1];
+            const b = pixels[idx + 2];
+
+            // Default overlay pixel = original
+            oData[idx] = r;
+            oData[idx + 1] = g;
+            oData[idx + 2] = b;
+            oData[idx + 3] = 255;
+
+            // Default mask pixel = dark slate outside ROI, black inside ROI
+            const insideRoi = x >= rx && x < rx + rw && y >= ry && y < ry + rh;
+            if (!insideRoi) {
+              mData[idx] = 30;
+              mData[idx + 1] = 41;
+              mData[idx + 2] = 59;
+              mData[idx + 3] = 255;
+              continue;
+            }
+
+            const [hue, sat, val] = rgbToHsv(r, g, b);
+
+            // Detect bright specular glare inside ROI (very high brightness, very low saturation)
+            if (val > 95 && sat < 10) {
+              glarePixelCount++;
+            }
+
+            const hueMatch = hueMin <= hueMax
+              ? (hue >= hueMin && hue <= hueMax)
+              : (hue >= hueMin || hue <= hueMax);
+
+            if (hueMatch && sat >= satMin && val >= valMin) {
+              blueCount++;
+              // Binary mask: pure white
+              mData[idx] = 255;
+              mData[idx + 1] = 255;
+              mData[idx + 2] = 255;
+              mData[idx + 3] = 255;
+
+              // Overlay: vivid teal-cyan highlight blended with original
+              oData[idx] = Math.round(r * 0.25);
+              oData[idx + 1] = Math.min(255, Math.round(g * 0.45 + 165));
+              oData[idx + 2] = Math.min(255, Math.round(b * 0.45 + 185));
+              oData[idx + 3] = 255;
+            } else {
+              mData[idx] = 0;
+              mData[idx + 1] = 0;
+              mData[idx + 2] = 0;
+              mData[idx + 3] = 255;
+            }
+          }
+        }
+
+        maskCtx.putImageData(maskImg, 0, 0);
+        overlayCtx.putImageData(overlayImg, 0, 0);
+
+        const areaCm2 = blueCount / (currentScale * currentScale);
+        lastAnalysis = {
+          pixels: blueCount,
+          areaCm2,
+          scale: currentScale
+        };
+
+        btnSaveResult.disabled = false;
+        statPixels.textContent = blueCount.toLocaleString();
+        statArea.textContent = `${areaCm2.toFixed(2)} cm²`;
+
+        const roiArea = rw * rh;
+        const glareRatio = glarePixelCount / roiArea;
+
+        if (blueCount === 0) {
+          showStatus("Warning: Zero blue pixels detected inside the sample region. Try lowering Saturation/Brightness thresholds or check your ROI.", "warn");
+        } else if (glareRatio > 0.18) {
+          showStatus(`Glare warning: ${(glareRatio * 100).toFixed(0)}% of the sample region shows bright reflections (common on foil/plastic). Verify the binary mask manually or use a matte white backing.`, "warn");
+        } else {
+          showStatus(`Analysis complete: ${blueCount.toLocaleString()} blue pixels = ${areaCm2.toFixed(2)} cm² at ${currentScale.toFixed(2)} px/cm.`, "info");
+        }
+      }
+
+      btnAnalyze.addEventListener("click", runAnalysis);
+
+      // Real-time slider adjustments
+      [
+        [hueMinInput, "hueMinVal"],
+        [hueMaxInput, "hueMaxVal"],
+        [satMinInput, "satMinVal"],
+        [valMinInput, "valMinVal"]
+      ].forEach(([slider, labelId]) => {
+        slider.addEventListener("input", () => {
+          document.getElementById(labelId).textContent = slider.value;
+            if (imageLoaded && currentScale) scheduleAnalysis();
+        });
+      });
+
+      // Save Measurement with duplicate check
+      btnSaveResult.addEventListener("click", () => {
+        if (!lastAnalysis) {
+          showStatus("Please analyze a calibrated image before saving a result.", "error");
+          return;
+        }
+        if (lastAnalysis.pixels === 0) {
+          const proceedZero = confirm("Zero blue pixels were detected (0.00 cm²). Are you sure you want to save this measurement?");
+          if (!proceedZero) return;
+        }
+
+        const material = materialSelect.value;
+        const trial = parseInt(trialSelect.value, 10);
+        const time = parseInt(timeSelect.value, 10);
+
+        const existingIndex = records.findIndex(
+          (r) => r.material === material && r.trial === trial && r.time === time
+        );
+
+        const newRecord = {
+          id: `${material}_T${trial}_${time}s`,
+          material,
+          trial,
+          time,
+          scale: Number(lastAnalysis.scale.toFixed(2)),
+          pixels: lastAnalysis.pixels,
+          area: Number(lastAnalysis.areaCm2.toFixed(2))
+        };
+
+        if (existingIndex !== -1) {
+          const ok = confirm(
+            `A record already exists for ${material}, Trial ${trial}, ${time}s (${records[existingIndex].area} cm²). Replace it with ${newRecord.area} cm²?`
+          );
+          if (!ok) return;
+          records[existingIndex] = newRecord;
+        } else {
+          records.push(newRecord);
+        }
+
+        saveRecordsToStorage();
+        renderAllData();
+        showStatus(`Saved: ${material} — Trial ${trial} at ${time}s (${newRecord.area.toFixed(2)} cm²).`, "info");
+      });
+
+      // Delete individual row
+      window.deleteRecord = (index) => {
+        records.splice(index, 1);
+        saveRecordsToStorage();
+        renderAllData();
+      };
+
+      // Reset all stored records
+      btnClearAll.addEventListener("click", () => {
+        if (records.length === 0) return;
+        if (!confirm("Delete all saved measurements from the table and browser storage?")) return;
+        records = [];
+        saveRecordsToStorage();
+        renderAllData();
+        showStatus("All recorded measurements cleared.", "info");
+      });
+
+      // Export CSV
+      btnExportCsv.addEventListener("click", () => {
+        if (records.length === 0) {
+          showStatus("No measurements available to export.", "warn");
+          return;
+        }
+        const headers = ["Material", "Trial", "Time_s", "Scale_px_per_cm", "Detected_Blue_Pixels", "Visible_Wet_Area_cm2"];
+        const rows = records.map((r) => [
+          `"${r.material}"`,
+          r.trial,
+          r.time,
+          r.scale.toFixed(2),
+          r.pixels,
+          r.area.toFixed(2)
+        ].join(","));
+        const csv = [headers.join(","), ...rows].join("\r\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "dropvision_results.csv";
+        link.click();
+        URL.revokeObjectURL(url);
+      });
+
+      // Compute summary metrics per material
+      function computeSummary() {
+        return MATERIALS.map((mat) => {
+          const byTime = {};
+          TIMES.forEach((t) => {
+            const matches = records.filter((r) => r.material === mat && r.time === t);
+            if (matches.length > 0) {
+              const sum = matches.reduce((acc, item) => acc + item.area, 0);
+              byTime[t] = {
+                mean: sum / matches.length,
+                count: matches.length
+              };
+            } else {
+              byTime[t] = null;
+            }
+          });
+
+          let rate = null;
+          if (byTime[10] && byTime[60]) {
+            rate = (byTime[60].mean - byTime[10].mean) / 50;
+          }
+
+          return { material: mat, byTime, rate };
+        });
+      }
+
+      function renderAllData() {
+        // Render Measurements Table
+        if (records.length === 0) {
+          recordsBody.innerHTML = `
+            <tr>
+              <td colspan="7" style="text-align: center; color: var(--text-muted);">
+                No measurements recorded yet. Upload a photo or run Test Mode, analyze, and click "Save Measurement to Table".
+              </td>
+            </tr>`;
+        } else {
+          const sorted = [...records].sort((a, b) => {
+            const mDiff = MATERIALS.indexOf(a.material) - MATERIALS.indexOf(b.material);
+            if (mDiff !== 0) return mDiff;
+            if (a.trial !== b.trial) return a.trial - b.trial;
+            return a.time - b.time;
+          });
+
+          recordsBody.innerHTML = sorted
+            .map((r) => {
+              const origIdx = records.indexOf(r);
+              return `
+                <tr>
+                  <td><strong>${r.material}</strong></td>
+                  <td>Trial ${r.trial}</td>
+                  <td>${r.time} s</td>
+                  <td>${r.scale.toFixed(2)}</td>
+                  <td>${r.pixels.toLocaleString()}</td>
+                  <td><strong>${r.area.toFixed(2)} cm²</strong></td>
+                  <td><button type="button" class="btn-danger" style="padding: 0.3rem 0.65rem; font-size: 0.85rem;" onclick="deleteRecord(${origIdx})">Delete</button></td>
+                </tr>`;
+            })
+            .join("");
+        }
+
+        // Render Summary Table
+        const summary = computeSummary();
+        summaryBody.innerHTML = summary
+          .map((row) => {
+            const fmtCell = (obj) =>
+              obj ? `<strong>${obj.mean.toFixed(2)}</strong> <span style="color:var(--text-muted); font-size:0.85rem;">(n=${obj.count})</span>` : "—";
+            const rateStr = row.rate !== null ? `<strong>${row.rate.toFixed(4)} cm²/s</strong>` : "—";
+            return `
+              <tr>
+                <td><span style="display:inline-block;width:12px;height:12px;border-radius:3px;background:${MATERIAL_COLORS[row.material]};margin-right:6px;"></span><strong>${row.material}</strong></td>
+                <td>${fmtCell(row.byTime[10])}</td>
+                <td>${fmtCell(row.byTime[30])}</td>
+                <td>${fmtCell(row.byTime[60])}</td>
+                <td>${rateStr}</td>
+              </tr>`;
+          })
+          .join("");
+
+        drawLineChart(summary);
+        drawBarChart(summary);
+      }
+
+      function drawLineChart(summary) {
+        const ctx = lineChartCanvas.getContext("2d");
+        const w = lineChartCanvas.width;
+        const h = lineChartCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { top: 28, right: 18, bottom: w < 430 ? 82 : 58, left: w < 430 ? 48 : 56 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        // Find max value
+        let maxVal = 10;
+        summary.forEach((s) => {
+          TIMES.forEach((t) => {
+            if (s.byTime[t] && s.byTime[t].mean > maxVal) {
+              maxVal = Math.ceil(s.byTime[t].mean * 1.15);
+            }
+          });
+        });
+
+        // Grid & Y-axis
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.fillStyle = "#4a6674";
+        ctx.font = "12px sans-serif";
+        ctx.textAlign = "right";
+        const steps = 5;
+        for (let i = 0; i <= steps; i++) {
+          const val = (maxVal / steps) * i;
+          const y = pad.top + plotH - (i / steps) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+          ctx.fillText(val.toFixed(1), pad.left - 8, y + 4);
+        }
+
+        // Axes lines
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        // X-axis ticks (10s, 30s, 60s)
+        const xPositions = {
+          10: pad.left + plotW * 0.12,
+          30: pad.left + plotW * 0.424,
+          60: pad.left + plotW * 0.88
+        };
+
+        ctx.textAlign = "center";
+        TIMES.forEach((t) => {
+          const x = xPositions[t];
+          ctx.fillStyle = "#102a36";
+          ctx.font = "bold 12px sans-serif";
+          ctx.fillText(`${t} s`, x, pad.top + plotH + 20);
+        });
+
+        // Y-axis title
+        ctx.save();
+        ctx.translate(16, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#102a36";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("Mean Wet Area (cm²)", 0, 0);
+        ctx.restore();
+
+        // Plot lines per material
+        let hasAnyPoint = false;
+        summary.forEach((s) => {
+          const pts = [];
+          TIMES.forEach((t) => {
+            if (s.byTime[t]) {
+              const x = xPositions[t];
+              const y = pad.top + plotH - (s.byTime[t].mean / maxVal) * plotH;
+              pts.push({ x, y });
+              hasAnyPoint = true;
+            }
+          });
+
+          if (pts.length > 0) {
+            ctx.strokeStyle = MATERIAL_COLORS[s.material];
+            ctx.fillStyle = MATERIAL_COLORS[s.material];
+            ctx.lineWidth = 3;
+
+            if (pts.length > 1) {
+              ctx.beginPath();
+              ctx.moveTo(pts[0].x, pts[0].y);
+              for (let i = 1; i < pts.length; i++) {
+                ctx.lineTo(pts[i].x, pts[i].y);
+              }
+              ctx.stroke();
+            }
+
+            pts.forEach((p) => {
+              ctx.beginPath();
+              ctx.arc(p.x, p.y, 5, 0, Math.PI * 2);
+              ctx.fill();
+            });
+          }
+        });
+
+        if (!hasAnyPoint) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "14px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Save measurements to plot area vs. time", pad.left + plotW / 2, pad.top + plotH / 2, plotW - 8);
+        }
+
+        // Legend at bottom
+        let lx = pad.left;
+        let ly = h - (w < 430 ? 34 : 12);
+        ctx.font = "11px sans-serif";
+        ctx.textAlign = "left";
+        MATERIALS.forEach((mat) => {
+          const label = mat === "Aluminum foil" ? "Foil" : mat;
+          if (lx + ctx.measureText(label).width + 14 > w - 5) { lx = pad.left; ly += 17; }
+          ctx.fillStyle = MATERIAL_COLORS[mat];
+          ctx.fillRect(lx, ly - 9, 10, 10);
+          ctx.fillStyle = "#102a36";
+          ctx.fillText(label, lx + 14, ly);
+          lx += ctx.measureText(label).width + 26;
+        });
+      }
+
+      function drawBarChart(summary) {
+        const ctx = barChartCanvas.getContext("2d");
+        const w = barChartCanvas.width;
+        const h = barChartCanvas.height;
+        ctx.clearRect(0, 0, w, h);
+
+        const pad = { top: 28, right: 20, bottom: 48, left: 56 };
+        const plotW = w - pad.left - pad.right;
+        const plotH = h - pad.top - pad.bottom;
+
+        let maxVal = 10;
+        summary.forEach((s) => {
+          if (s.byTime[60] && s.byTime[60].mean > maxVal) {
+            maxVal = Math.ceil(s.byTime[60].mean * 1.15);
+          }
+        });
+
+        // Grid
+        ctx.strokeStyle = "#e2e8f0";
+        ctx.fillStyle = "#4a6674";
+        ctx.font = "12px sans-serif";
+        ctx.textAlign = "right";
+        const steps = 5;
+        for (let i = 0; i <= steps; i++) {
+          const val = (maxVal / steps) * i;
+          const y = pad.top + plotH - (i / steps) * plotH;
+          ctx.beginPath();
+          ctx.moveTo(pad.left, y);
+          ctx.lineTo(pad.left + plotW, y);
+          ctx.stroke();
+          ctx.fillText(val.toFixed(1), pad.left - 8, y + 4);
+        }
+
+        // Axes
+        ctx.strokeStyle = "#64748b";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(pad.left, pad.top);
+        ctx.lineTo(pad.left, pad.top + plotH);
+        ctx.lineTo(pad.left + plotW, pad.top + plotH);
+        ctx.stroke();
+
+        // Y-axis title
+        ctx.save();
+        ctx.translate(16, pad.top + plotH / 2);
+        ctx.rotate(-Math.PI / 2);
+        ctx.textAlign = "center";
+        ctx.fillStyle = "#102a36";
+        ctx.font = "bold 12px sans-serif";
+        ctx.fillText("60 s Mean Area (cm²)", 0, 0);
+        ctx.restore();
+
+        const slotW = plotW / MATERIALS.length;
+        const barW = Math.min(54, slotW * 0.58);
+        let hasAny60 = false;
+
+        summary.forEach((s, idx) => {
+          const cx = pad.left + slotW * idx + slotW / 2;
+          const label = s.material === "Aluminum foil" ? "Foil" : s.material;
+
+          ctx.fillStyle = "#102a36";
+          ctx.font = "bold 12px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText(w < 430 && label === "Cardboard" ? "Cardbd." : label, cx, pad.top + plotH + 20, slotW - 3);
+
+          if (s.byTime[60]) {
+            hasAny60 = true;
+            const val = s.byTime[60].mean;
+            const barH = (val / maxVal) * plotH;
+            const x = cx - barW / 2;
+            const y = pad.top + plotH - barH;
+
+            ctx.fillStyle = MATERIAL_COLORS[s.material];
+            ctx.fillRect(x, y, barW, barH);
+
+            ctx.fillStyle = "#102a36";
+            ctx.font = "bold 12px sans-serif";
+            ctx.fillText(`${val.toFixed(1)}`, cx, y - 6);
+          }
+        });
+
+        if (!hasAny60) {
+          ctx.fillStyle = "#64748b";
+          ctx.font = "14px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillText("Save 60-second trials to compare final spread", pad.left + plotW / 2, pad.top + plotH / 2, plotW - 8);
+        }
+      }
+
+      // Responsive chart backing sizes. Repaint after orientation/viewport changes.
+      function resizeCharts() {
+        [lineChartCanvas, barChartCanvas].forEach(canvas => {
+          const box = canvas.parentElement;
+          const css = getComputedStyle(box);
+          const width = Math.max(240, Math.floor(box.clientWidth - parseFloat(css.paddingLeft) - parseFloat(css.paddingRight)));
+          canvas.width = Math.min(720, width);
+          canvas.height = 320;
+        });
+        const summary = computeSummary();
+        drawLineChart(summary); drawBarChart(summary);
+      }
+      btnSaveResult.disabled = true;
+      renderAllData();
+      resizeCharts();
+      let resizeTimer;
+      window.addEventListener("resize", () => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resizeCharts, 100); });
+      if (typeof ResizeObserver !== "undefined") {
+        const observer = new ResizeObserver(() => { clearTimeout(resizeTimer); resizeTimer = setTimeout(resizeCharts, 100); });
+        [lineChartCanvas, barChartCanvas].forEach(canvas => observer.observe(canvas.parentElement));
+      }
+    })();
+  </script>
+</body>
+</html>
